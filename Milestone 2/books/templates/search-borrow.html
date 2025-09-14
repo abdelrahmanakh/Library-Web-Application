@@ -1,0 +1,189 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Search & Borrow - Ghibli Library</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <link href="https://fonts.googleapis.com/css?family=Quicksand:400,600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">
+        <img src="{% static 'img/logo.svg' %}" alt="Ghibli Library Logo" style="height: 38px; vertical-align: middle;">
+        Ghibli Library
+      </div>
+      <ul class="nav-links">
+        <li><a href="{% url 'index' %}">Home</a></li>
+        <li><a href="#" class="active">Search</a></li>
+        <li><a href="{% url 'user-borrowed' %}">My Books</a></li>
+        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="logout" style="background:none;border:none;padding:0;color:inherit;cursor:pointer;">Logout</button>
+        </form>      
+      </ul>
+    </nav>
+  </header>
+
+  <main class="search-page">
+    <h2>Find Your Next Adventure</h2>
+    <br>
+
+    <form class="search-form" id="search-form">
+      {% csrf_token %}
+      <input type="text" name="q" id="search-input" placeholder="Search by title, author, or category..." value="{{ request.GET.q }}">
+      <button type="submit" class="cta-button">Search</button>
+      <div class="checkbox-wrapper">
+        <input type="checkbox" name="available_only" id="available_only" value="1" {% if request.GET.available_only %}checked{% endif %}>
+        <label for="available_only" id="filter-label">Available only</label>
+      </div>
+    </form>
+
+    <div class="search-results grid-layout" id="search-results">
+      {% for book in books %}
+        <div class="book-card">
+          {% if book.cover %}
+            <img src="{{ book.cover }}" alt="{{ book.title }}" class="book-cover" />
+          {% endif %}
+          <div class="card-content">
+            <h3 class="book-title">{{ book.title }}</h3>
+            <span class="book-status {% if book.status == 'available' %}available{% else %}unavailable{% endif %}">
+              {{ book.status|capfirst }}
+            </span>
+            <button type="button" class="cta-button borrow-btn" data-book-id="{{ book.id }}" {% if book.status != 'available' %}disabled{% endif %}>
+              Borrow
+            </button>
+            <a href="{% url 'book-details' book.id %}" class="cta-button details-btn creative-details-btn">
+              <span class="details-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" style="vertical-align: middle;" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="2"/>
+                  <line x1="14.4142" y1="14" x2="18" y2="17.5858" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              View Details
+            </a>
+          </div>
+        </div>
+      {% empty %}
+        <p class="no-results">No books found.</p>
+      {% endfor %}
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Ghibli Library @Phoeinx Team. All rights reserved.</p>
+  </footer>
+
+  <script>
+  // Book card template for generating results
+  function createBookCard(book) {
+    return `
+      <div class="book-card">
+        ${book.cover ? `<img src="${book.cover}" alt="${book.title}" class="book-cover" />` : ''}
+        <div class="card-content">
+          <h3 class="book-title">${book.title}</h3>
+          <span class="book-status ${book.status === 'available' ? 'available' : 'unavailable'}">
+            ${book.status.charAt(0).toUpperCase() + book.status.slice(1)}
+          </span>
+          <button type="button" class="cta-button borrow-btn" data-book-id="${book.id}" ${book.status !== 'available' ? 'disabled' : ''}>
+            Borrow
+          </button>
+          <a href="/book-details/${book.id}/" class="cta-button details-btn creative-details-btn">
+            <span class="details-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" style="vertical-align: middle;" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="2"/>
+                <line x1="14.4142" y1="14" x2="18" y2="17.5858" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            View Details
+          </a>
+        </div>
+      </div>
+    `;
+  }
+
+  // Handle search form submission with AJAX
+  document.getElementById('search-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    performSearch();
+  });
+
+  // Handle checkbox change
+  document.getElementById('available_only').addEventListener('change', function() {
+    performSearch();
+  });
+
+  // Handle input changes with debounce
+  let searchTimeout;
+  document.getElementById('search-input').addEventListener('input', function() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(performSearch, 500); // Delay search for 500ms
+  });
+
+  function performSearch() {
+    const searchQuery = document.getElementById('search-input').value;
+    const availableOnly = document.getElementById('available_only').checked ? '1' : '';
+    const resultsContainer = document.getElementById('search-results');
+    
+    // Show loading state
+    resultsContainer.innerHTML = '<p class="no-results">Searching...</p>';
+    
+    // Perform AJAX request
+    fetch(`/search-borrow/?q=${encodeURIComponent(searchQuery)}&available_only=${availableOnly}&ajax=1`, {
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.books.length > 0) {
+        resultsContainer.innerHTML = '';
+        data.books.forEach(book => {
+          resultsContainer.innerHTML += createBookCard(book);
+        });
+        
+        // Attach borrow event listeners to the new buttons
+        attachBorrowListeners();
+      } else {
+        resultsContainer.innerHTML = '<p class="no-results">No books found.</p>';
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      resultsContainer.innerHTML = '<p class="no-results">An error occurred. Please try again.</p>';
+    });
+  }
+
+  function attachBorrowListeners() {
+    document.querySelectorAll('.borrow-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const bookId = this.getAttribute('data-book-id');
+        fetch(`/borrow/${bookId}/`, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'X-Requested-With': 'XMLHttpRequest'
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            this.disabled = true;
+            const statusSpan = this.closest('.book-card').querySelector('.book-status');
+            statusSpan.textContent = 'Unavailable';
+            statusSpan.classList.remove('available');
+            statusSpan.classList.add('unavailable');
+          }
+        });
+      });
+    });
+  }
+
+  // Initial setup for borrow buttons
+  attachBorrowListeners();
+  </script>
+</body>
+</html>

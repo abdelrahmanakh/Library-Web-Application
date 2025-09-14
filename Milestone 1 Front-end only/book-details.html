@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Book Details - Ghibli Library</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">📚 Ghibli Library</div>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="search-borrow.html">Search</a></li>
+        <li><a href="#" class="active">Book Details</a></li>
+        <li><a href="user-borrowed.html">My Books</a></li>
+        <li><a href="login.html" class="logout">Logout</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="book-details-container">
+    <div class="book-cover-large">
+      <img id="detail-cover" src="" alt="Book Cover" />
+    </div>
+    <div class="book-info">
+      <h2 id="detail-title"></h2>
+      <p><strong>Author:</strong> <span id="detail-author"></span></p>
+      <p><strong>Category:</strong> <span id="detail-category"></span></p>
+      <p><strong>Description:</strong> <span id="detail-description"></span></p>
+      <p><strong>Status:</strong> <span id="detail-status"></span></p>
+    </div>
+  </main>
+  
+
+  <footer>
+    <p>&copy;  2025 Ghibli Library @Phoeinx Team. All rights reserved.</p>
+  </footer>
+  <script src="js/details.js"></script>
+</body>
+</html>

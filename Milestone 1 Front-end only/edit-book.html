@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Edit Book - Ghibli Library</title>
+  <link rel="stylesheet" href="css/style.css" />
+
+  <div class="form-message success" style="display: none;">
+    ✅ Book updated successfully!
+  </div>
+  
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">📚 Ghibli Library</div>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="admin-dashboard.html">Manage Books</a></li>
+        <li><a href="#" class="active">Edit Book</a></li>
+        <li><a href="login.html" class="logout">Logout</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="form-container">
+    <h2>Edit Book Information</h2>
+    <form action="#" method="POST" class="signup-form">
+      <label for="book-id">Book ID:</label>
+      <input type="text" id="book-id" name="book-id" required value="001" readonly />
+
+      <label for="book-title">Book Title:</label>
+      <input type="text" id="book-title" name="book-title" required value="Web Programming"/>
+
+      <label for="author">Author:</label>
+      <input type="text" id="author" name="author" required value="Bates, Chris"/>
+
+      <label for="category">Category:</label>
+      <input type="text" id="category" name="category" required value="Web Programming || Computers"/>
+
+      <label for="book-cover">Cover Image URL:</label>
+      <input type="url" id="book-cover" name="book-cover" required value="images/nausicaa.jpg"/>
+
+      <label for="description">Description:</label>
+      <textarea id="description" name="description" rows="4" required>Web programming : Building internet applications / Bates, Chris</textarea>
+
+      <button type="submit" class="cta-button">Update Book</button>
+    </form>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Ghibli Library @Phoeinx Team. All rights reserved.</p>
+  </footer>
+  <script src="js/admin-functions.js"></script>
+</body>
+</html>

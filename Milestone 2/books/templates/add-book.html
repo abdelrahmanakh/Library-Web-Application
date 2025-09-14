@@ -1,0 +1,138 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Add New Book - Ghibli Library</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <link href="https://fonts.googleapis.com/css?family=Quicksand:400,600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">
+        <img src="{% static 'img/logo.svg' %}" alt="Ghibli Library Logo" style="height: 38px; vertical-align: middle;">
+        Ghibli Library
+      </div>
+      <ul class="nav-links">
+        <li><a href="{% url 'index' %}">Home</a></li>
+        <li><a href="{% url 'admin-dashboard' %}">Manage Books</a></li>
+        <li><a href="#" class="active">Add Book</a></li>
+        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="logout" style="background:none;border:none;padding:0;color:inherit;cursor:pointer;">Logout</button>
+        </form>       
+      </ul>
+    </nav>
+  </header>
+
+  <main class="form-container">
+    <h2>Add a New Book</h2>
+    
+    <!-- Success message container (hidden by default) -->
+    <div id="success-message" class="form-message success" style="display: none;">
+      Book added successfully!
+    </div>
+    
+    <!-- Error message container (hidden by default) -->
+    <div id="error-message" style="display: none; background-color: #f8d7da; border: 1px solid #f5c6cb; padding: 10px 15px; border-radius: 8px; color: #721c24; margin-bottom: 1rem; font-weight: bold;">
+      There was an error adding the book.
+    </div>
+    
+    <form id="add-book-form" method="POST" action="{% url 'add-book' %}" class="signup-form">
+      {% csrf_token %}
+      <label for="id_title">Book Title:</label>
+      {{ form.title }}
+
+      <label for="id_author">Author:</label>
+      {{ form.author }}
+
+      <label for="id_category">Category:</label>
+      {{ form.category }}
+
+      <label for="id_cover">Cover URI:</label>
+      {{ form.cover }}
+
+      <label for="id_description">Description:</label>
+      {{ form.description }}
+
+      <button type="submit" class="cta-button" id="submit-btn">+ Add Book</button>
+    </form>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Ghibli Library @Phoeinx Team. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.getElementById('add-book-form');
+      const submitBtn = document.getElementById('submit-btn');
+      const successMsg = document.getElementById('success-message');
+      const errorMsg = document.getElementById('error-message');
+      
+      form.addEventListener('submit', function(e) {
+        e.preventDefault(); // Prevent default form submission
+        
+        // Disable submit button to prevent multiple submissions
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Adding...';
+        
+        // Hide any existing messages
+        successMsg.style.display = 'none';
+        errorMsg.style.display = 'none';
+        
+        // Get form data
+        const formData = new FormData(form);
+        
+        // Add AJAX header
+        const headers = {
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+        };
+        
+        // Send AJAX request
+        fetch(form.action, {
+          method: 'POST',
+          headers: headers,
+          body: formData
+        })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
+          }
+          return response.json();
+        })
+        .then(data => {
+          if (data.success) {
+            // Show success message
+            successMsg.textContent = data.message || 'Book added successfully!';
+            successMsg.style.display = 'block';
+            
+            // Clear form
+            form.reset();
+            
+            // Scroll to top to see success message
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            // Handle validation errors
+            errorMsg.textContent = data.message || 'There was an error adding the book.';
+            errorMsg.style.display = 'block';
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          errorMsg.textContent = 'There was an error adding the book. Please try again.';
+          errorMsg.style.display = 'block';
+        })
+        .finally(() => {
+          // Re-enable submit button
+          submitBtn.disabled = false;
+          submitBtn.textContent = '+ Add Book';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

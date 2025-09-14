@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign Up - Ghibli Library</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <link href="https://fonts.googleapis.com/css?family=Quicksand:400,600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">
+        <img src="{% static 'img/logo.svg' %}" alt="Ghibli Library Logo" style="height: 38px; vertical-align: middle;">
+        Ghibli Library
+      </div>
+      <ul class="nav-links">
+        <li><a href="{% url 'index' %}">Home</a></li>
+        <li><a href="{% url 'login' %}">Login</a></li>
+        <li><a href="{% url 'signup' %}" class="active">Sign Up</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="form-container">
+    <h2>Create Your Account</h2>
+    {% if messages %}
+      <div id="message">
+        {% for message in messages %}
+          <div class="{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <form id="signup-form" method="POST" class="signup-form" novalidate>
+      {% csrf_token %}
+      <label for="{{ form.username.id_for_label }}">Username:</label>
+      {{ form.username }}
+      {{ form.username.errors }}
+
+      <label for="{{ form.email.id_for_label }}">Email:</label>
+      {{ form.email }}
+      {{ form.email.errors }}
+
+      <label for="{{ form.password.id_for_label }}">Password:</label>
+      {{ form.password }}
+      {{ form.password.errors }}
+
+      <label for="{{ form.confirm_password.id_for_label }}">Confirm Password:</label>
+      {{ form.confirm_password }}
+      {{ form.confirm_password.errors }}
+
+      <label for="{{ form.user_type.id_for_label }}">Account Type:</label>
+      {{ form.user_type }}
+      {{ form.user_type.errors }}
+
+      <button type="submit" class="cta-button">Sign Up</button>
+    </form>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Ghibli Library @Phoeinx Team. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>

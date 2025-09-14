@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Borrowed Books - Ghibli Library</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <link href="https://fonts.googleapis.com/css?family=Quicksand:400,600&display=swap" rel="stylesheet">
+
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">
+        <img src="{% static 'img/logo.svg' %}" alt="Ghibli Library Logo" style="height: 38px; vertical-align: middle;">
+        Ghibli Library
+      </div>
+      <ul class="nav-links">
+        <li><a href="{% url 'index' %}">Home</a></li>
+        <li><a href="{% url 'search-borrow' %}">Search</a></li>
+        <li><a href="#" class="active">My Books</a></li>
+        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="logout" style="background:none;border:none;padding:0;color:inherit;cursor:pointer;">Logout</button>
+        </form>      
+      </ul>
+    </nav>
+  </header>
+  <main class="borrowed-books-page">
+    <h2>My Borrowed Books</h2>
+    <!-- Add this above your borrowed books list for feedback -->
+    <div id="message"></div>
+    <div class="borrowed-list">
+      {% for book in borrowed_books %}
+        <div class="book-card horizontal">
+          {% if book.cover %}
+            <img src="{{ book.cover }}" alt="{{ book.title }} Cover" class="book-cover"/>
+          {% endif %}
+          <div class="card-content">
+            <h3>{{ book.title }}</h3>
+            <p><strong>Author:</strong> {{ book.author }}</p>
+            <p><strong>Category:</strong> {{ book.category }}</p>
+            <!-- Optionally add due date if you have it -->
+            <!-- Replace the form inside your book card with: -->
+            <button type="button" class="cta-button return-btn" data-book-id="{{ book.id }}">
+              Return Book
+            </button>
+          </div>
+        </div>
+      {% empty %}
+        <p class="no-results">You have not borrowed any books.</p>
+      {% endfor %}
+    </div>
+  </main>
+  <footer>
+    <p>&copy; 2025 Ghibli Library @Phoeinx Team. All rights reserved.</p>
+  </footer>
+  <script>
+document.querySelectorAll('.return-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const bookId = this.getAttribute('data-book-id');
+    fetch(`/return/${bookId}/`, {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': '{{ csrf_token }}',
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      // Show feedback message
+      const msgDiv = document.getElementById('message');
+      msgDiv.textContent = data.message;
+      msgDiv.className = data.success ? 'success' : 'error';
+
+      if (data.success) {
+        this.closest('.book-card').remove();
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>

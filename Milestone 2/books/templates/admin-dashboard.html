@@ -1,0 +1,221 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard - Ghibli Library</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <link href="https://fonts.googleapis.com/css?family=Quicksand:400,600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">
+        <img src="{% static 'img/logo.svg' %}" alt="Ghibli Library Logo" class="logo-img">
+        Ghibli Library
+      </div>
+      <ul class="nav-links">
+        <li><a href="{% url 'index' %}">Home</a></li>
+        <li><a href="#" class="active">Manage Books</a></li>
+        <li><a href="{% url 'add-book' %}">Add Book</a></li>
+        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="logout" style="background:none;border:none;padding:0;color:inherit;cursor:pointer;">Logout</button>
+        </form>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="dashboard-container">
+    <!-- Success message container (hidden by default) -->
+    <div id="success-message" class="form-message success" style="display: none;">
+      Operation completed successfully!
+    </div>
+    
+    <div class="dashboard-header">
+      <h2>Library Books Management</h2>
+      <a href="{% url 'add-book' %}" class="cta-button">+ Add New Book</a>
+    </div>
+
+    {% if books %}
+    <table class="book-table">
+      <thead>
+        <tr>
+          <th>Cover</th>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Category</th>
+          <th>Description</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for book in books %}
+        <tr data-book-id="{{ book.id }}">
+          <td><img src="{{ book.cover }}" alt="Cover of {{ book.title }}" class="book-cover"></td>
+          <td>{{ book.title }}</td>
+          <td>{{ book.author }}</td>
+          <td>{{ book.category }}</td>
+          <td class="description-cell">{{ book.description|truncatechars:100 }}</td>
+          <td><span class="{{ book.status }}">{{ book.status|title }}</span></td>
+          <td>
+            <a href="{% url 'edit-book' book.id %}" class="cta-button edit-btn">Edit</a>
+            <button class="cta-button delete-btn" data-book-id="{{ book.id }}" data-book-title="{{ book.title }}">Delete</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; margin-top: 2rem; font-size: 1.1rem; color: #666;">No books available. <a href="{% url 'add-book' %}" style="color: #d8a47f; text-decoration: underline;">Add a book</a> to get started.</p>
+    {% endif %}
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Ghibli Library @Phoeinx Team. All rights reserved.</p>
+  </footer>
+  
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" style="display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); padding-top: 15%;">
+    <div style="background-color: #fffaf3; margin: auto; padding: 20px; border-radius: 15px; width: 80%; max-width: 500px; box-shadow: 0 4px 20px rgba(0,0,0,0.25);">
+      <h3 style="color: #5d3a00; margin-top: 0; font-size: 1.3rem;">Confirm Deletion</h3>
+      <p id="deleteModalText" style="font-size: 1.1rem; color: #6c4c2d; margin: 15px 0;">Are you sure you want to delete this book?</p>
+      <div style="text-align: right; margin-top: 20px;">
+        <button id="cancelDelete" style="background: none; border: 2px solid #d8a47f; color: #d8a47f; border-radius: 25px; padding: 8px 20px; margin-right: 10px; cursor: pointer; font-weight: bold;">Cancel</button>
+        <button id="confirmDelete" style="background-color: #d57373; color: white; border: none; border-radius: 25px; padding: 10px 20px; cursor: pointer; font-weight: bold;">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+      const successMsg = document.getElementById('success-message');
+      const deleteModal = document.getElementById('deleteModal');
+      const deleteModalText = document.getElementById('deleteModalText');
+      const cancelDeleteBtn = document.getElementById('cancelDelete');
+      const confirmDeleteBtn = document.getElementById('confirmDelete');
+      
+      let bookToDelete = null;
+      
+      // Set up delete buttons
+      document.querySelectorAll('.delete-btn').forEach(button => {
+        button.addEventListener('click', function(e) {
+          e.preventDefault();
+          
+          const bookId = this.dataset.bookId;
+          const bookTitle = this.dataset.bookTitle;
+          
+          // Store book ID for deletion
+          bookToDelete = bookId;
+          
+          // Update modal text
+          deleteModalText.textContent = `Are you sure you want to delete "${bookTitle}"?`;
+          
+          // Show modal
+          deleteModal.style.display = 'block';
+        });
+      });
+      
+      // Cancel button closes modal
+      cancelDeleteBtn.addEventListener('click', function() {
+        deleteModal.style.display = 'none';
+        bookToDelete = null;
+      });
+      
+      // Clicking outside modal closes it
+      window.addEventListener('click', function(event) {
+        if (event.target == deleteModal) {
+          deleteModal.style.display = 'none';
+          bookToDelete = null;
+        }
+      });
+      
+      // Confirm delete button
+      confirmDeleteBtn.addEventListener('click', function() {
+        if (!bookToDelete) return;
+        
+        // Disable button and show loading state
+        this.disabled = true;
+        this.textContent = 'Deleting...';
+        
+        // Send AJAX request
+        fetch(`/delete-book/${bookToDelete}/`, {
+          method: 'GET',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': csrfToken
+          }
+        })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
+          }
+          return response.json();
+        })
+        .then(data => {
+          if (data.success) {
+            // Hide modal
+            deleteModal.style.display = 'none';
+            
+            // Show success message
+            successMsg.textContent = data.message || 'Book deleted successfully!';
+            successMsg.style.display = 'block';
+            
+            // Remove row from table
+            const row = document.querySelector(`tr[data-book-id="${bookToDelete}"]`);
+            if (row) {
+              // Add fade-out animation
+              row.style.transition = 'opacity 0.5s';
+              row.style.opacity = '0';
+              
+              // Remove after animation completes
+              setTimeout(() => {
+                row.remove();
+                
+                // Check if table is now empty
+                const tbody = document.querySelector('.book-table tbody');
+                if (tbody && tbody.children.length === 0) {
+                  document.querySelector('.book-table').outerHTML = 
+                    '<p style="text-align: center; margin-top: 2rem; font-size: 1.1rem; color: #666;">' +
+                    'No books available. <a href="/add-book/" style="color: #d8a47f; text-decoration: underline;">' +
+                    'Add a book</a> to get started.</p>';
+                }
+              }, 500);
+            }
+            
+            // Scroll to top to see success message
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            // Show error in modal
+            deleteModalText.textContent = data.message || 'Error deleting book. Please try again.';
+            deleteModalText.style.color = '#721c24';
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          deleteModalText.textContent = 'Error deleting book. Please try again.';
+          deleteModalText.style.color = '#721c24';
+        })
+        .finally(() => {
+          // Reset button
+          confirmDeleteBtn.disabled = false;
+          confirmDeleteBtn.textContent = 'Delete';
+          
+          // Clear book ID
+          bookToDelete = null;
+        });
+      });
+      
+      // Auto-hide success message after 5 seconds
+      if (successMsg.style.display !== 'none') {
+        setTimeout(() => {
+          successMsg.style.display = 'none';
+        }, 5000);
+      }
+    });
+  </script>
+</body>
+</html>

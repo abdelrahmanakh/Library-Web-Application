@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard - Ghibli Library</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">📚 Ghibli Library</div>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="admin-dashboard.html" class="active">Manage Books</a></li>
+        <li><a href="add-book.html">Add Book</a></li>
+        <li><a href="login.html" class="logout">Logout</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="dashboard-container">
+    <div class="dashboard-header">
+      <h2>Book Management</h2>
+      <a href="add-book.html" class="cta-button">+ Add New Book</a>
+    </div>
+
+    <table id="book-table" class="book-table">
+      <thead>
+        <tr>
+          <th>Cover</th>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Category</th>
+          <th>Description</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+       
+      </tbody>
+    </table>
+  </main>
+  <footer>
+    <p>&copy;  2025 Ghibli Library @Phoeinx Team. All rights reserved.</p>
+  </footer>
+  <script src="js/admin-functions.js"></script>
+</body>
+</html>

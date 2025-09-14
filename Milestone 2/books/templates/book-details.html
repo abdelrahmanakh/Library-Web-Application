@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Book Details - Ghibli Library</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <link href="https://fonts.googleapis.com/css?family=Quicksand:400,600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">
+        <img src="{% static 'img/logo.svg' %}" alt="Ghibli Library Logo" style="height: 38px; vertical-align: middle;">
+        Ghibli Library
+      </div>
+      <ul class="nav-links">
+        <li><a href="{% url 'index' %}">Home</a></li>
+        <li><a href="{% url 'search-borrow' %}">Search</a></li>
+        <li><a href="#" class="active">Book Details</a></li>
+        <li><a href="{% url 'user-borrowed' %}">My Books</a></li>
+        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="logout" style="background:none;border:none;padding:0;color:inherit;cursor:pointer;">Logout</button>
+        </form>      </ul>
+    </nav>
+  </header>
+
+  <main class="book-details-container">
+    <div class="book-cover-large">
+      <img id="detail-cover" src="{{ book.cover }}" alt="Book Cover" />
+    </div>
+    <div class="book-info">
+      <h2 id="detail-title">{{ book.title }}</h2>
+      <p><strong>Author:</strong> <span id="detail-author">{{ book.author }}</span></p>
+      <p><strong>Category:</strong> <span id="detail-category">{{ book.category }}</span></p>
+      <p><strong>Description:</strong> <span id="detail-description">{{ book.description }}</span></p>
+      <p><strong>Status:</strong> <span id="detail-status" class="{% if book.status == 'available' %}available{% else %}unavailable{% endif %}">{{ book.status|capfirst }}</span></p>
+    </div>
+    <a href="{% url 'search-borrow' %}" class="cta-button" style="margin-bottom: 1.5rem; display: inline-block;">← Back to Search</a>
+  </main>
+  
+  <footer>
+    <p>&copy;  2025 Ghibli Library @Phoeinx Team. All rights reserved.</p>
+  </footer>
+</body>
+</html>

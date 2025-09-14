@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login - Ghibli Library</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <link href="https://fonts.googleapis.com/css?family=Quicksand:400,600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">
+        <img src="{% static 'img/logo.svg' %}" alt="Ghibli Library Logo" style="height: 38px; vertical-align: middle;">
+        Ghibli Library
+      </div>
+      <ul class="nav-links">
+        <li><a href="{% url 'index' %}">Home</a></li>
+        <li><a href="{% url 'login' %}" class="active">Login</a></li>
+        <li><a href="{% url 'signup' %}">Sign Up</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="form-container">
+    <h2>Login to Your Account</h2>
+    <form id="login-form" method="POST" class="signup-form" novalidate>
+      {% csrf_token %}
+      <label for="{{ form.username_or_email.id_for_label }}">Username or Email:</label>
+      {{ form.username_or_email }}
+      {{ form.username_or_email.errors }}
+
+      <label for="{{ form.password.id_for_label }}">Password:</label>
+      {{ form.password }}
+      {{ form.password.errors }}
+      {% if messages %}
+      <div id="message">
+        {% for message in messages %}
+          <div class="{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+      </div>
+    {% endif %}
+      <div class="helper-text">
+        <small>Forgot your password? No worries — reset option coming soon.</small>
+      </div>
+
+      <button type="submit" class="cta-button">Login</button>
+    </form>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Ghibli Library @Phoeinx Team. All rights reserved.</p>
+  </footer>
+</body>
+</html>

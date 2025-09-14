@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Search & Borrow - Ghibli Library</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">📚 Ghibli Library</div>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="#" class="active">Search</a></li>
+        <li><a href="user-borrowed.html">My Books</a></li>
+        <li><a href="login.html" class="logout">Logout</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="search-page">
+    <h2>Find Your Next Adventure</h2>
+    <br>
+
+    <form class="search-form">
+      <input type="text" placeholder="Search by title, author, or category..." />
+      <button type="submit" class="cta-button"> Search</button>
+    </form>
+
+    <div class="search-results grid-layout">
+      <div class="book-card">
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Ghibli Library @Phoeinx Team. All rights reserved.</p>
+  </footer>
+  <script src="js/script.js"></script>
+  <script src="js/admin-functions.js"></script>
+</body>
+</html>
